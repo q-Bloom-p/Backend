@@ -10,6 +10,7 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -74,12 +75,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
-        return toResponse(CommonErrorCode.METHOD_NOT_ALLOWED);
+        return toResponse(CommonErrorCode.METHOD_NOT_ALLOWED, e.getHeaders());
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException e) {
-        return toResponse(CommonErrorCode.UNSUPPORTED_MEDIA_TYPE);
+        return toResponse(CommonErrorCode.UNSUPPORTED_MEDIA_TYPE, e.getHeaders());
     }
 
     // 서비스에서 도메인 예외로 변환하지 않은 DB 제약조건 위반 (중복 값 등)
@@ -119,6 +120,10 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ApiResponse<Void>> toResponse(BaseCode code) {
         return toResponse(code, code.getMessage());
+    }
+
+    private ResponseEntity<ApiResponse<Void>> toResponse(BaseCode code, HttpHeaders headers) {
+        return ResponseEntity.status(code.getStatus()).headers(headers).body(ApiResponse.onFailure(code));
     }
 
     private ResponseEntity<ApiResponse<Void>> toResponse(BaseCode code, String message) {

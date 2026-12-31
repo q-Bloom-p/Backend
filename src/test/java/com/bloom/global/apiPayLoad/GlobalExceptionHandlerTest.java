@@ -1,8 +1,10 @@
 package com.bloom.global.apiPayLoad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -46,10 +48,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("지원하지 않는 메서드는 Allow 헤더와 함께 405를 반환한다")
+    void methodNotAllowed() throws Exception {
+        mockMvc.perform(delete("/conflict"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", "GET"))
+                .andExpect(jsonPath("$.code").value("COMMON_405_01"));
+    }
+
+    @Test
     @DisplayName("지원하지 않는 Content-Type은 415를 반환한다")
     void unsupportedMediaType() throws Exception {
         mockMvc.perform(post("/body").contentType(MediaType.APPLICATION_XML).content("<age>1</age>"))
                 .andExpect(status().isUnsupportedMediaType())
+                .andExpect(header().exists("Accept"))
                 .andExpect(jsonPath("$.code").value("COMMON_415_01"));
     }
 
