@@ -16,3 +16,19 @@ Thumbs.db
 
 # 로그
 *.log
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# IntelliJ·Eclipse 빌드 결과
+out/
+bin/
+.classpath
+.project
+.settings/
+HELP.md
+logs/
