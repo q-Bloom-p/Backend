@@ -1,6 +1,7 @@
 package com.bloom.global.file;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,10 +29,10 @@ public class S3Service {
                 .orElseThrow(() -> new FileException(FileErrorCode.UNSUPPORTED_EXTENSION));
         String key = "%s/%s.%s".formatted(category.getDirectory(), UUID.randomUUID(), extension);
 
-        try {
+        try (InputStream inputStream = file.getInputStream()) {
             s3Client.putObject(
                     request -> request.bucket(awsProperties.s3().bucket()).key(key).contentType(contentType),
-                    RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+                    RequestBody.fromInputStream(inputStream, file.getSize()));
         } catch (IOException | SdkException e) {
             throw new FileException(FileErrorCode.STORAGE_FAILED, e);
         }

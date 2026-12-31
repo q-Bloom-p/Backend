@@ -23,7 +23,8 @@ spring:
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 10MB
+      # multipart 헤더 크기를 감안해 파일 한도보다 크게 설정
+      max-request-size: 11MB
 
 server:
   port: ${SERVER_PORT:8080}
