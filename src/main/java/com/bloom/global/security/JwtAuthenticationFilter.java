@@ -12,6 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** SecurityConfig에서 직접 등록합니다. (@Component로 두면 서블릿 필터로 중복 등록됨) */
@@ -26,7 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (header != null && header.startsWith(BEARER_PREFIX)) {
+        if (StringUtils.startsWithIgnoreCase(header, BEARER_PREFIX)) {
             jwtProvider.parseAccessToken(header.substring(BEARER_PREFIX.length())).ifPresent(this::authenticate);
         }
         chain.doFilter(request, response);

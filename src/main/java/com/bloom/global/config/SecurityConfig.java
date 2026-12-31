@@ -3,6 +3,7 @@ package com.bloom.global.config;
 import com.bloom.global.security.JwtAuthenticationFilter;
 import com.bloom.global.security.JwtProvider;
 import com.bloom.global.security.SecurityErrorHandler;
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -43,6 +44,8 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // 필터 등에서 난 오류가 /error로 넘어갈 때 401로 바뀌지 않도록 허용
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(handler -> handler

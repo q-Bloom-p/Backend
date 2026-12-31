@@ -1,6 +1,7 @@
 package com.bloom;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -45,6 +46,7 @@ class BloomApplicationTests {
     void unauthorized() throws Exception {
         mockMvc.perform(get(UNKNOWN_PATH))
                 .andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(jsonPath("$.isSuccess").value(false))
                 .andExpect(jsonPath("$.code").value("COMMON_401_01"));
     }
@@ -55,6 +57,13 @@ class BloomApplicationTests {
         mockMvc.perform(get(UNKNOWN_PATH).header("Authorization", "Bearer " + jwtProvider.createAccessToken(1L, "USER")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("COMMON_404_01"));
+    }
+
+    @Test
+    @DisplayName("Bearer 스킴은 대소문자를 구분하지 않는다")
+    void lowerCaseBearer() throws Exception {
+        mockMvc.perform(get(UNKNOWN_PATH).header("Authorization", "bearer " + jwtProvider.createAccessToken(1L, "USER")))
+                .andExpect(status().isNotFound());
     }
 
     @Test
