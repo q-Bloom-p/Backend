@@ -4,7 +4,8 @@ services:
     image: postgres:18
     container_name: bloom-postgres
     ports:
-      - "${DB_PORT:-5432}:5432"
+      # 같은 네트워크의 다른 기기에서 접속할 수 없도록 내 PC에만 공개
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     environment:
       POSTGRES_DB: ${DB_NAME:-bloom}
       POSTGRES_USER: ${DB_USER:-bloom}
