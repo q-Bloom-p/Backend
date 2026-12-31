@@ -1,5 +1,6 @@
 package com.bloom.domain.example;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.bloom.domain.example.entity.Example;
 import com.bloom.domain.example.repository.ExampleRepository;
+import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,16 +35,26 @@ class ExampleApiTest {
     @Autowired
     private ExampleRepository exampleRepository;
 
+    @Autowired
+    private EntityManager entityManager;
+
     @Test
-    @DisplayName("예제를 생성한다")
+    @DisplayName("예제를 생성하면 DB에 저장된다")
     void create() throws Exception {
-        mockMvc.perform(post(PATH).with(user("tester"))
+        String body = mockMvc.perform(post(PATH).with(user("tester"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"bloom\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.isSuccess").value(true))
                 .andExpect(jsonPath("$.code").value("COMMON_201"))
-                .andExpect(jsonPath("$.data.name").value("bloom"));
+                .andExpect(jsonPath("$.data.name").value("bloom"))
+                .andReturn().getResponse().getContentAsString();
+
+        Number id = JsonPath.read(body, "$.data.id");
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(exampleRepository.findById(id.longValue()))
+                .get().extracting(Example::getName).isEqualTo("bloom");
     }
 
     @Test
