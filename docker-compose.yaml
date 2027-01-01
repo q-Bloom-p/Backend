@@ -1,0 +1,24 @@
+# 로컬 개발용 인프라
+services:
+  postgres:
+    image: postgres:18
+    container_name: bloom-postgres
+    ports:
+      # 같은 네트워크의 다른 기기에서 접속할 수 없도록 내 PC에만 공개
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-bloom}
+      POSTGRES_USER: ${DB_USER:-bloom}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bloom}
+      TZ: Asia/Seoul
+    volumes:
+      # PostgreSQL 18부터 데이터 경로가 바뀌어 /data가 아닌 상위 디렉토리를 마운트
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
